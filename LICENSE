@@ -1,0 +1,35 @@
+PROPRIETARY SOFTWARE AND DOCUMENTATION LICENSE
+
+Copyright (c) 2026 Vinzx14 (Vin14-dev). All rights reserved.
+
+1. APPLICATION BINARY (DYNAMIC BETA APK)
+The Dynamic Beta Android application ("Software"), including its compiled APK
+binaries, user interface assets, and underlying source code, is proprietary and
+closed-source software owned exclusively by Vinzx14.
+
+You are granted a limited, non-exclusive, non-transferable, revocable license
+to download and install the official APK distributed via the official GitHub
+Releases page (https://github.com/Vin14-dev/Dynamic-Beta/releases) for
+personal, non-commercial use on compatible Android devices.
+
+You may NOT:
+- Decompile, reverse engineer, disassemble, or attempt to extract the source
+  code of the Software, except to the extent expressly permitted by applicable
+  law.
+- Modify, adapt, repackage, or redistribute the APK or any derivative binaries.
+- Sell, rent, lease, sublicense, or commercially exploit the Software.
+- Remove or alter any proprietary notices, branding, or developer credits.
+
+2. REPOSITORY DOCUMENTATION AND VISUAL ASSETS
+The documentation files (README, CHANGELOG, and related guides) and original
+repository visual assets hosted in this repository are copyrighted by Vinzx14.
+They are provided solely for informational and distribution purposes related to
+Dynamic Beta and may not be copied, rebranded, or redistributed for other
+projects without prior written permission from the author.
+
+3. DISCLAIMER OF WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
