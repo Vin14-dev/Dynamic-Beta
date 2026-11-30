@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dynamic Beta</string>
+    <string name="service_channel_name">Dynamic Beta Island Service</string>
+    <string name="service_channel_desc">Keeps the Always-On Dynamic Island running smoothly</string>
+    <string name="service_running_title">Dynamic Beta Active</string>
+    <string name="service_running_text">Floating Island overlay is running</string>
+</resources>

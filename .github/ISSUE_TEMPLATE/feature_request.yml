@@ -1,0 +1,19 @@
+name: Feature Request
+description: Usulkan fitur baru atau peningkatan untuk Dynamic Beta
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Ringkasan Fitur
+      description: Jelaskan ide fitur atau peningkatan yang diusulkan
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Alasan & Manfaat
+      description: Mengapa fitur ini berguna dan tetap selaras dengan prinsip minimal permission Dynamic Beta
+    validations:
+      required: true

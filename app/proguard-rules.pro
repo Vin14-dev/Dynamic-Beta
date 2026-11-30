@@ -1,0 +1,5 @@
+-keep class com.dynamicbeta.app.domain.** { *; }
+-keep class com.dynamicbeta.app.island.** { *; }
+-keep class com.dynamicbeta.app.service.** { *; }
+-keep class com.dynamicbeta.app.data.model.** { *; }
+-dontwarn kotlin.Metadata

@@ -1,0 +1,98 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (e.g. v1.2.2)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Decode release keystore if secrets are configured
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DYNAMICBETA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.DYNAMICBETA_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DYNAMICBETA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DYNAMICBETA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/release.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=${{ runner.temp }}/release.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "Warning: Signing secrets are not configured. Building unsigned release APK without substituting a different certificate."
+          fi
+
+      - name: Build signed release APK
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          ORG_GRADLE_PROJECT_DYNAMICBETA_STORE_FILE: ${{ steps.signing.outputs.keystore_path }}
+          ORG_GRADLE_PROJECT_DYNAMICBETA_STORE_PASSWORD: ${{ secrets.DYNAMICBETA_STORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_DYNAMICBETA_KEY_ALIAS: ${{ secrets.DYNAMICBETA_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_DYNAMICBETA_KEY_PASSWORD: ${{ secrets.DYNAMICBETA_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Build unsigned release APK
+        if: steps.signing.outputs.signed != 'true'
+        run: ./gradlew assembleRelease
+
+      - name: Prepare and validate release APK asset
+        id: apk
+        run: |
+          TAG="${{ github.event.inputs.tag_name || github.ref_name }}"
+          ASSET_NAME="Dynamic-Beta-${TAG}.apk"
+          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "Release APK not found"
+            exit 1
+          fi
+          cp "$APK_PATH" "$ASSET_NAME"
+          ls -lh "$ASSET_NAME"
+          sha256sum "$ASSET_NAME"
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name "aapt2" | sort -V | tail -n 1)
+          if [ -n "$AAPT2" ]; then
+            "$AAPT2" dump badging "$ASSET_NAME" | head -n 5
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "asset_name=$ASSET_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.apk.outputs.tag }}
+          name: Dynamic Beta ${{ steps.apk.outputs.tag }}
+          generate_release_notes: true
+          files: ${{ steps.apk.outputs.asset_name }}
